@@ -41,7 +41,19 @@ function MeetingsList({ roomId, onClose, isVisible }) {
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleString();
+    console.log('Formatting date:', dateString, '->', date);
+    // Format date in Indian Standard Time (IST)
+    const formatted = date.toLocaleString('en-IN', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true,
+      timeZone: 'Asia/Kolkata'
+    });
+    console.log('Formatted date:', formatted);
+    return formatted;
   };
 
   const getMeetingStatus = (meeting) => {
@@ -106,7 +118,7 @@ function MeetingsList({ roomId, onClose, isVisible }) {
                     
                     <div className="meeting-details">
                       <div className="detail-row">
-                        <strong>📅 Scheduled:</strong> {formatDate(meeting.scheduledTime)}
+                        <strong>📅 Scheduled:</strong> {formatDate(meeting.scheduledTime)} (IST)
                       </div>
                       <div className="detail-row">
                         <strong>⏱️ Duration:</strong> {meeting.duration} minutes

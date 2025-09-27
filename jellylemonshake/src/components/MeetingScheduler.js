@@ -34,17 +34,20 @@ function MeetingScheduler({ roomId, participants, onClose, onMeetingCreated }) {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  // Set minimum date to current time
+  // Set minimum date to current time in Indian timezone
   useEffect(() => {
     const now = new Date();
-    const minDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    // Get current time in IST
+    const istTime = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Kolkata"}));
+    // Convert to local datetime format for input
+    const localDateTime = new Date(istTime.getTime() - istTime.getTimezoneOffset() * 60000)
       .toISOString()
       .slice(0, 16);
     
     if (!formData.scheduledTime) {
       setFormData(prev => ({
         ...prev,
-        scheduledTime: minDateTime
+        scheduledTime: localDateTime
       }));
     }
   }, []);
@@ -111,13 +114,23 @@ function MeetingScheduler({ roomId, participants, onClose, onMeetingCreated }) {
     setSuccess('');
 
     try {
+      // Convert the datetime-local input to proper IST time
+      const selectedDateTime = new Date(formData.scheduledTime);
+      console.log('Selected datetime from input:', formData.scheduledTime);
+      console.log('Parsed selectedDateTime:', selectedDateTime);
+      
+      // Convert to IST by adjusting for timezone offset
+      const istDateTime = new Date(selectedDateTime.getTime() + (selectedDateTime.getTimezoneOffset() * 60000) + (5.5 * 60 * 60 * 1000));
+      console.log('Converted to IST:', istDateTime);
+      console.log('IST ISO string:', istDateTime.toISOString());
+      
       const meetingData = {
         title: formData.title.trim(),
         description: formData.description.trim(),
         roomId,
         organizer: user.username || user.email,
         participants: formData.selectedParticipants,
-        scheduledTime: formData.scheduledTime,
+        scheduledTime: istDateTime.toISOString(),
         duration: parseInt(formData.duration),
         settings: {
           allowScreenShare: formData.allowScreenShare,
@@ -218,7 +231,7 @@ function MeetingScheduler({ roomId, participants, onClose, onMeetingCreated }) {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="scheduledTime">Date & Time *</label>
+              <label htmlFor="scheduledTime">Date & Time (IST) *</label>
               <input
                 type="datetime-local"
                 id="scheduledTime"
@@ -226,8 +239,13 @@ function MeetingScheduler({ roomId, participants, onClose, onMeetingCreated }) {
                 value={formData.scheduledTime}
                 onChange={handleInputChange}
                 required
-                min={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
+                min={(() => {
+                  const now = new Date();
+                  const istTime = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Kolkata"}));
+                  return new Date(istTime.getTime() - istTime.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+                })()}
               />
+              <small className="timezone-note">All times are in Indian Standard Time (IST)</small>
             </div>
 
             <div className="form-group">

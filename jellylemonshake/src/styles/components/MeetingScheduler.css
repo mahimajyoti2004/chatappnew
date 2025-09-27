@@ -1,4 +1,12 @@
 /* MeetingScheduler Component Styles */
+
+.timezone-note {
+  display: block;
+  color: #666;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  font-style: italic;
+}
 .meeting-scheduler-overlay {
   position: fixed;
   top: 0;

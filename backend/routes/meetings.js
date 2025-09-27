@@ -43,6 +43,12 @@ router.post('/create', async (req, res) => {
       scheduledTime: new Date(scheduledTime)
     });
 
+    // Ensure proper timezone handling for scheduledTime
+    const scheduledDateTime = new Date(scheduledTime);
+    console.log('Original scheduledTime:', scheduledTime);
+    console.log('Parsed scheduledDateTime:', scheduledDateTime);
+    console.log('ISO string:', scheduledDateTime.toISOString());
+
     const meeting = new Meeting({
       meetingId,
       title,
@@ -50,7 +56,7 @@ router.post('/create', async (req, res) => {
       roomId,
       organizer,
       participants: participants || [],
-      scheduledTime: new Date(scheduledTime),
+      scheduledTime: scheduledDateTime,
       duration: duration || 60,
       settings: {
         allowScreenShare: settings?.allowScreenShare !== false,
@@ -79,7 +85,7 @@ router.post('/create', async (req, res) => {
         roomId: savedMeeting.roomId,
         organizer: savedMeeting.organizer,
         participants: savedMeeting.participants,
-        scheduledTime: savedMeeting.scheduledTime,
+        scheduledTime: savedMeeting.scheduledTime.toISOString(),
         duration: savedMeeting.duration,
         meetingUrl: savedMeeting.meetingUrl,
         settings: savedMeeting.settings,
@@ -116,8 +122,14 @@ router.get('/room/:roomId', async (req, res) => {
 
     console.log('Found meetings:', meetings.length);
 
+    // Format dates consistently for frontend
+    const formattedMeetings = meetings.map(meeting => ({
+      ...meeting.toObject(),
+      scheduledTime: meeting.scheduledTime.toISOString()
+    }));
+
     // Return meetings directly as array (not wrapped in success object)
-    res.json(meetings);
+    res.json(formattedMeetings);
   } catch (error) {
     console.error('Error fetching meetings:', error);
     res.status(500).json({
